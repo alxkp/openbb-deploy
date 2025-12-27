@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openbb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openbb
+  template:
+    metadata:
+      labels:
+        app: openbb
+    spec:
+      containers:
+      - name: openbb
+        image: ghcr.io/alxkp/openbb-platform:latest
+        ports:
+        - containerPort: 6900
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "250m"
+          limits:
+            memory: "2.5Gi"
+            cpu: "1500m"
+        volumeMounts:
+        - name: openbb-config
+          mountPath: /home/appuser/.openbb_platform
+      volumes:
+      - name: openbb-config
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openbb
+spec:
+  type: ClusterIP
+  ports:
+  - port: 6900
+    targetPort: 6900
+  selector:
+    app: openbb
